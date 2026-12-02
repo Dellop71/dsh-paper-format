@@ -1,0 +1,27 @@
+{
+  "name": "dsh-paper-format",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "论文排版契约：六项一次性审计（页眉页脚/题目标题/摘要关键词/正文文字/正文图表/参考文献），先全查再统一改，避免边查边改的反复读写。提供 /format-status /format-rules /format-checklist /format-audit 四个命令。",
+  "meta": {
+    "title": "论文排版契约",
+    "description": "按模板一次性审计六项排版并统一修改，docx 审计零猜测。"
+  },
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": ["index.js", "rules", "scripts", "cordis.patch.yml", "README.md"],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "manuscript", "formatting", "docx"],
+  "license": "MIT"
+}

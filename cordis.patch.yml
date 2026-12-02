@@ -1,0 +1,16 @@
+# dsh-paper-format —— 论文排版契约
+#
+# 把插件的宿主侧挂进插件树。插件本身向 ctx.systemPrompt 注册一个常驻 section，
+# 并向 ctx.commands 注册 4 个斜杠命令。
+#
+# 配置项：
+#   order: 5200        # 系统提示里的插入位置，排在语言契约（5000）之后
+#   python: ''         # 指定 python 解释器；留空则自动找 DSH 运行时自带的
+#   extraRules: ''     # 追加到契约末尾的课题专属要求（例如"本刊要求图表题注五号宋体"）
+- insert:
+    - id: paper-format
+      name: dsh-paper-format
+      config:
+        order: 5200
+        python: ''
+        extraRules: ''
