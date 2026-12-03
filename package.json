@@ -1,6 +1,6 @@
 {
   "name": "dsh-paper-format",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "论文排版契约：六项一次性审计（页眉页脚/题目标题/摘要关键词/正文文字/正文图表/参考文献），先全查再统一改，避免边查边改的反复读写。提供 /format-status /format-rules /format-checklist /format-audit 四个命令。",

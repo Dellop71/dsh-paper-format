@@ -35,6 +35,42 @@ const DEFAULT_CONFIG = {
 
 let mounted = false;
 
+
+/**
+ * 兼容层：DSH 0.2.x 各版本里 systemPrompt.section / commands.register 的签名
+ * 不完全一致。依次尝试对象式与位置参数式，任一成功即返回。
+ */
+function mountSection(service, opts) {
+  // 按形参个数选签名：新版若改为 (name, text)，先按位置参数调，避免对象被当成 name 静默吞掉
+  const positional = () => service.section(opts.name, opts.text, { order: opts.order });
+  const objectForm = () => service.section(opts);
+  const attempts = service.section.length >= 2 ? [positional, objectForm] : [objectForm, positional];
+  for (const attempt of attempts) {
+    try {
+      const dispose = attempt();
+      return typeof dispose === 'function' ? dispose : () => undefined;
+    } catch {
+      /* 换下一种签名 */
+    }
+  }
+  return null;
+}
+
+function registerCommand(service, def) {
+  const positional = () => service.register(def.name, def.handler);
+  const objectForm = () => service.register(def);
+  const attempts = service.register.length >= 2 ? [positional, objectForm] : [objectForm, positional];
+  for (const attempt of attempts) {
+    try {
+      const d = attempt();
+      return typeof d === 'function' ? d : () => undefined;
+    } catch {
+      /* 换下一种签名 */
+    }
+  }
+  throw new Error(`命令 ${def.name} 注册失败（所有签名均不兼容）`);
+}
+
 function log(ctx, level, msg) {
   try {
     ctx?.logger?.[level]?.(`[dsh-paper-format] ${msg}`);
@@ -160,7 +196,7 @@ function registerCommands(ctx, settings) {
   const disposers = [];
   const add = (def) => {
     try {
-      const d = service.register(def);
+      const d = registerCommand(service, def);
       if (typeof d === 'function') disposers.push(d);
     } catch (error) {
       log(ctx, 'warn', `命令 ${def.name} 注册失败：${error?.message || error}`);
@@ -192,12 +228,16 @@ export function apply(ctx, config = {}) {
       if (!service || typeof service.section !== 'function') return;
       const mount = () => {
         if (mounted) return () => undefined;
-        const dispose = service.section({
+        const dispose = mountSection(service, {
           name: 'paper-format-contract',
           order: settings.order,
           text: () => buildContract(PLUGIN_DIR, settings.extraRules),
           interpolate: false,
         });
+        if (!dispose) {
+          log(ctx, 'warn', 'systemPrompt.section 签名不兼容，契约未注入');
+          return () => undefined;
+        }
         mounted = true;
         log(ctx, 'info', `排版契约已注入系统提示（order ${settings.order}）`);
         return () => {
